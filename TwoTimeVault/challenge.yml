@@ -1,0 +1,60 @@
+# Do not change the name of this file
+
+name: TwoTimeVault
+author: &author Jeremy Lai
+attribution: *author
+description: |
+  SecureVault is an "encrypted notes" service built on AES-128-GCM. A hot-fix last sprint pinned the nonce to a constant while the devs "investigated properly" — and it never got reverted before deploy. A 96-bit nonce reused across every message can't matter that much... right?
+
+  Connect with `nc <host> <port>`. Store notes, and find a way to unlock the vault's admin note to get the flag. You will not need to recover the AES key.
+
+# Ensure that they are lowercase
+# web, crypto, pwn, re, osint, physical, misc
+category: crypto
+
+# Ensure that they are lowercase
+# Include:
+# - category
+# - author
+# - difficulty [very easy, easy, medium, hard]
+tags:
+  - hard
+  - crypto
+  - jeremylai
+
+# Set this to your flag
+flags:
+  - NYP{n0nc3_reuse_1s_th3_f0rb1dd3n_att4ck}
+
+# Uncomment attempts if you plan to limit attempts
+# attempts: 5
+
+# You can give hints if you want to
+# hints:
+#   - { content: "GCM should never reuse a nonce -- what happens to the math if it does?", cost: 10 }
+#   - This is sometimes called the "Forbidden Attack"
+
+# Provide paths to files you want to give to the
+# participants relative to this file.
+
+files:
+  - dist/server.py
+  - dist/Hints.txt
+# ////////////////////////////// #
+# Do not touch beyond this point
+# ////////////////////////////// #
+value: 10
+type: dynamic
+extra:
+  initial: 500
+  decay: 30
+  minimum: 50
+
+connection_info:
+
+image: null
+host: null
+requirements:
+  - "Warmup"
+
+state: hidden

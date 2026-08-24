@@ -1,0 +1,71 @@
+TwoTimeVault -- Clue Guide
+==========================
+ 
+Read these in order. Stop as soon as you have enough to move forward --
+each clue gives away more of the solution than the last.
+ 
+ 
+CLUE 1
+------
+Look closely at how the server encrypts every note. What's different
+about the nonce compared to how AES-GCM is supposed to be used?
+ 
+(AES-GCM's security guarantee depends entirely on the (key, nonce) pair
+never being reused. If you spot the bug, search for what happens to
+AES-GCM specifically when a nonce IS reused.)
+ 
+ 
+CLUE 2
+------
+Search for: "AES-GCM nonce reuse attack" or "the forbidden attack GCM".
+ 
+You should land on Joux's 2006 attack. The short version: when the same
+nonce is used twice, an attacker who captures two ciphertext/tag pairs
+can recover the GHASH authentication subkey (usually called H) -- WITHOUT
+ever learning the AES key itself. Once H is known, forging a valid
+ciphertext + tag for a message of your choosing becomes possible.
+ 
+ 
+CLUE 3
+------
+Read up on how the GHASH tag is actually computed (NIST SP 800-38D, or
+any AES-GCM internals writeup). For our service, every message is
+exactly one 16-byte block with no associated data, which simplifies the
+tag formula a lot. Try writing out, on paper, what the tag equation
+looks like for a single block, and what happens when you XOR the tag
+equations for TWO different messages together. A lot should cancel out.
+ 
+ 
+CLUE 4
+------
+The two equations you're XOR-ing leave you with a relationship of the
+form:
+ 
+    (known value) = (known value) * H^2
+ 
+To solve for H, you need square roots in GF(2^128). This field has
+characteristic 2, which means squaring is special there (it's a field
+automorphism -- look up "Frobenius endomorphism" if that word is new to
+you). That fact gives every element in the field a UNIQUE square root,
+computable as a specific modular exponentiation.
+ 
+If you don't want to implement GF(2^128) arithmetic (multiplication,
+inversion, square roots) by hand, consider using SageMath -- it has
+GF(2^128) and polynomial root-finding built in, which will save you a
+lot of implementation time.
+ 
+ 
+CLUE 5 (heavy spoiler -- only read if you're stuck on the math)
+-----------------------------------------------------------------
+Once you recover H, the tag "mask" (the part of the tag that doesn't
+depend on the message) falls out too. And since you're the one choosing
+the plaintexts you send to the encryption oracle, you already know the
+keystream block being reused for every message -- so you can encrypt
+literally any message yourself, without the key.
+ 
+Put those two pieces together (a forged ciphertext via the keystream,
+and a forged tag via H + the mask) and think about what specific
+message, if it decrypted and verified successfully, would make the
+server give you the flag.
+ 
+Good luck.
